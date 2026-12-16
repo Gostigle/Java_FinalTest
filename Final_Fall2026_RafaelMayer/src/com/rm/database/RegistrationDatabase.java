@@ -1,4 +1,4 @@
-package database;
+package com.rm.database;
 
 import java.sql.Connection;
 import java.sql.Date;

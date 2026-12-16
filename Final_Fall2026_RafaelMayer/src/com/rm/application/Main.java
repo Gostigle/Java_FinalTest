@@ -1,7 +1,10 @@
-package application;
+package com.rm.application;
 
-import database.RegistrationDatabase;
+import com.rm.database.RegistrationDatabase;
+import com.rm.thread.LoadRegistrations;
+
 import javafx.application.Application;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -9,14 +12,14 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TableColumn;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import thread.LoadRegistrations;
 
 public class Main extends Application {
 
@@ -26,7 +29,7 @@ public class Main extends Application {
     private TextField courseName = new TextField();
     private ComboBox<String> semester = new ComboBox<>();
     private DatePicker date = new DatePicker();
-    private ListView<String> list = new ListView<>();
+    private TableView<String[]> list = new TableView<>();
     private Label message = new Label();
 
     @Override
@@ -37,7 +40,7 @@ public class Main extends Application {
         date.setPrefWidth(250);
 
         // Top: HBox with logo and title
-        Label logo = new Label("\uD83C\uDF93"); // graduation cap
+        Label logo = new Label("\uD83C\uDF93"); // Logo
         logo.setStyle("-fx-font-size: 36px; -fx-text-fill: white;");
         Label title = new Label("Student Course Registration System");
         title.setStyle("-fx-font-size: 22px; -fx-text-fill: white;");
@@ -49,7 +52,7 @@ public class Main extends Application {
 
         // Left: VBox with two buttons
         Button sideRegisterButton = new Button("Course Registration");
-        Button sideViewButton = new Button("View Registrations");
+        Button sideViewButton = new Button("Refresh Registrations");
         sideRegisterButton.setPrefWidth(160);
         sideViewButton.setPrefWidth(160);
         sideRegisterButton.setOnAction(e -> studentId.requestFocus());
@@ -78,14 +81,34 @@ public class Main extends Application {
         grid.add(date, 1, 5);
 
         Button registerButton = new Button("Register Student");
-        Button viewButton = new Button("View Registrations");
+        Button viewButton = new Button("Refresh Registrations");
         registerButton.setOnAction(e -> registerStudent());
         viewButton.setOnAction(e -> viewRegistrations());
 
         HBox buttons = new HBox(10, registerButton, viewButton);
         grid.add(buttons, 1, 6);
 
-        // Center: VBox with the form above the list
+        // Table columns
+        String[] columns = {
+            "ID", "Student ID", "Student Name",
+            "Course Code", "Course Name",
+            "Semester", "Registration Date"
+        };
+
+        for (int i = 0; i < columns.length; i++) {
+            final int index = i;
+
+            TableColumn<String[], String> column =
+                    new TableColumn<>(columns[i]);
+
+            column.setCellValueFactory(data ->
+                    new SimpleStringProperty(data.getValue()[index]));
+
+            column.setPrefWidth(110);
+            list.getColumns().add(column);
+        }
+
+        // Center: VBox with the form above the table
         VBox content = new VBox(20, grid, list);
         content.setPadding(new Insets(20));
 
@@ -99,8 +122,10 @@ public class Main extends Application {
         root.setBottom(message);
 
         stage.setTitle("Student Course Registration System");
-        stage.setScene(new Scene(root, 850, 650));
+        stage.setScene(new Scene(root, 1050, 650));
         stage.show();
+
+        viewRegistrations();
     }
 
     private void registerStudent() {
